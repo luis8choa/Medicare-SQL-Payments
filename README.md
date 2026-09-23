@@ -51,11 +51,22 @@ docker compose up -d
 docker compose --profile pgadmin up -d
 ```
 
-Default credentials are in `docker-compose.yml`; override with a `.env` file:
+Default credentials are in `docker-compose.yml`; override with a `.env` file (not committed — see `.gitignore`):
 
 ```
 POSTGRES_USER=medicare_user
 POSTGRES_PASSWORD=your_secure_password
+POSTGRES_PORT=5434   # host port; defaults to 5434 to avoid clashing with a local Postgres install
+PGADMIN_EMAIL=admin@local.dev
+PGADMIN_PASSWORD=your_secure_password
+```
+
+> **Why 5434, not 5432?** If you already have Postgres installed natively (e.g. via the EDB installer or Homebrew), it's likely already bound to 5432 (and sometimes 5433 too). Mapping the container to a free host port avoids a conflict; Postgres still listens on 5432 *inside* the container, so container-to-container traffic is unaffected. Check with `lsof -nP -iTCP:5432-5434 -sTCP:LISTEN` before assuming a port is free.
+
+Connect from the host (psql, DBeaver, SQLAlchemy, etc.) using:
+
+```
+host=localhost port=5434 dbname=medicare user=medicare_user password=your_secure_password
 ```
 
 ### 2 — Load the data

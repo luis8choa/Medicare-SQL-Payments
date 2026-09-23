@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-medicare_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5434}:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
       # Mount data folder so you can COPY CSVs from inside the container:

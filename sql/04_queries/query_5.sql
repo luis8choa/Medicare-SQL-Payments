@@ -1,13 +1,11 @@
--- Fix: SUM(tot_srvcs)*AVG(avg_mdcr_pymt_amt) != SUM(tot_srvcs*avg_mdcr_pymt_amt).
--- (provider_type, hcpcs_cd) agrupa a muchos NPIs distintos por grupo (hasta 62
--- filas), cada uno con su propio avg_mdcr_pymt_amt, asi que el monto se debe
--- sumar fila por fila ANTES de rankear, no sum(a)*avg(b) al final.
--- Fix: falta hcpcs_desc en el output (el enunciado pide 5 columnas).
--- Fix: ROW_NUMBER() en vez de DENSE_RANK() -- un empate en el 3er puesto con
--- DENSE_RANK devolveria mas de 3 filas para esa especialidad; ROW_NUMBER
--- garantiza exactamente top-3 siempre.
--- Quita el SELECT DISTINCT del CTE: es redundante, cada (provider_type, hcpcs_cd)
--- ya es unico por el GROUP BY.
+-- Q5: Top 3 HCPCS codes by total Medicare payment, per specialty
+-- Method: total payment is SUM(tot_srvcs * avg_mdcr_pymt_amt), summed row by row
+--         BEFORE ranking. SUM(tot_srvcs) * AVG(avg_mdcr_pymt_amt) is not equivalent:
+--         a (specialty, code) group spans many providers, each with its own average.
+-- Method: ROW_NUMBER() instead of DENSE_RANK(), so a tie for third place can never
+--         return more than 3 rows per specialty.
+-- The CTE needs no SELECT DISTINCT: each (provider_type, hcpcs_cd) is already unique
+--         after the GROUP BY.
 WITH ranked AS (
   SELECT provider_type,
     hcpcs_cd,
